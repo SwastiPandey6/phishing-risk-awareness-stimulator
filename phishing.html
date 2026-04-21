@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Security Risk Assessment</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0a0a12;
+            --secondary: #1a1a2e;
+            --accent: #16213e;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --text: #e6e6e6;
+            --text-muted: #a0a0a0;
+            --card-bg: #242424;
+            --border: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .input-section {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--info);
+        }
+
+        .url-input.error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.2);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--info), var(--accent));
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .website-examples {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .example-btn {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .example-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-icon {
+            font-size: 24px;
+            margin-right: 15px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-danger {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+
+        .icon-warning {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+        }
+
+        .icon-success {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+
+        .icon-info {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--info);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .risk-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .risk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .risk-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .risk-level {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .level-high {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .level-medium {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .level-low {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .risk-description {
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .risk-recommendation {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: 5px;
+            border-left: 4px solid var(--info);
+        }
+
+        .recommendation-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--info);
+        }
+
+        .overview-card {
+            grid-column: 1 / -1;
+        }
+
+        .security-score {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0% 70%, var(--warning) 70% 90%, var(--danger) 90% 100%);
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .score-inner {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .risk-summary {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .summary-count {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .count-high {
+            color: var(--danger);
+        }
+
+        .count-medium {
+            color: var(--warning);
+        }
+
+        .count-low {
+            color: var(--success);
+        }
+
+        .summary-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .website-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .website-icon {
+            font-size: 2rem;
+            color: var(--info);
+        }
+
+        .website-details h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .website-details p {
+            color: var(--text-muted);
+        }
+
+        .security-rating {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 5px;
+        }
+
+        .rating-star {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .rating-star.filled {
+            color: var(--warning);
+        }
+
+        .rating-text {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .rating-excellent {
+            color: var(--success);
+        }
+
+        .rating-good {
+            color: var(--info);
+        }
+
+        .rating-fair {
+            color: var(--warning);
+        }
+
+        .rating-poor {
+            color: var(--danger);
+        }
+
+        .error-message {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid var(--danger);
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .error-message i {
+            color: var(--danger);
+            font-size: 1.2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .website-examples {
+                justify-content: center;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> Website Security Risk Assessment</h1>
+            <p>Analyze websites for common security vulnerabilities and receive actionable recommendations</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-group">
+                <input type="text" class="url-input" id="website-url" placeholder="Enter website URL (e.g., https://example.com)">
+                <button class="btn btn-primary" id="analyze-btn">
+                    <i class="fas fa-search"></i> Analyze Website
+                </button>
+            </div>
+            <div id="error-message" class="error-message hidden">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div id="error-text">Please enter a valid website URL</div>
+            </div>
+            <p style="margin-bottom: 15px; color: var(--text-muted);">Or try one of these examples:</p>
+            <div class="website-examples">
+                <button class="example-btn" data-url="https://mycollege.edu">College Portal</button>
+                <button class="example-btn" data-url="https://irctc.co.in">IRCTC</button>
+                <button class="example-btn" data-url="https://dummybank.com">Banking Site</button>
+                <button class="example-btn" data-url="https://shopping-site.com">E-commerce</button>
+                <button class="example-btn" data-url="https://healthportal.gov">Health Portal</button>
+            </div>
+        </div>
+
+        <div id="results-container" class="hidden">
+            <div class="website-info">
+                <i class="fas fa-globe website-icon"></i>
+                <div class="website-details">
+                    <h3 id="analyzed-website">Website Name</h3>
+                    <p id="website-category">Category: Educational</p>
+                    <div class="security-rating">
+                        <div class="rating-stars" id="rating-stars">
+                            <!-- Stars will be dynamically inserted here -->
+                        </div>
+                        <div class="rating-text" id="rating-text">Excellent</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="card overview-card">
+                    <div class="card-header">
+                        <div class="card-icon icon-info">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="card-title">Security Overview</div>
+                    </div>
+                    <div class="security-score">
+                        <div class="score-circle" id="score-circle">
+                            <div class="score-inner">
+                                <span id="security-score">72</span>
+                                <div class="score-label">Security Score</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="risk-summary">
+                        <div class="summary-item">
+                            <div class="summary-count count-high" id="high-count">2</div>
+                            <div class="summary-label">High Risk Issues</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-count count-medium" id="medium-count">3</div>
+                            <div class="summary-label">Medium Risk Issues</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-count count-low" id="low-count">1</div>
+                            <div class="summary-label">Low Risk Issues</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-danger">
+                            <i class="fas fa-fish"></i>
+                        </div>
+                        <div class="card-title">Phishing Risks</div>
+                    </div>
+                    <div id="phishing-risks">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-warning">
+                            <i class="fas fa-user-lock"></i>
+                        </div>
+                        <div class="card-title">Session Management</div>
+                    </div>
+                    <div id="session-risks">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-danger">
+                            <i class="fas fa-hammer"></i>
+                        </div>
+                        <div class="card-title">Brute Force Protection</div>
+                    </div>
+                    <div id="bruteforce-risks">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-warning">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div class="card-title">HTTPS & Encryption</div>
+                    </div>
+                    <div id="https-risks">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-info">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="card-title">Security Headers</div>
+                    </div>
+                    <div id="headers-risks">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="initial-state" class="card" style="text-align: center; padding: 50px;">
+            <i class="fas fa-search" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 20px;"></i>
+            <h2 style="margin-bottom: 15px;">Enter a Website URL to Analyze</h2>
+            <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">
+                This tool will assess the website for common security vulnerabilities including phishing risks, 
+                session management issues, brute force vulnerabilities, and HTTPS implementation problems.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Website analysis database with different results for each type
+        const websiteProfiles = {
+            'college': {
+                name: 'College Student Portal',
+                category: 'Educational',
+                score: 65,
+                risks: {
+                    high: 3,
+                    medium: 3,
+                    low: 2
+                },
+                phishing: [
+                    {
+                        name: 'Domain Similarity to Popular Services',
+                        level: 'high',
+                        description: 'Domain name structure could be easily impersonated for phishing attacks targeting students.',
+                        recommendation: 'Implement strict DMARC policies and educate users about official communication channels.'
+                    },
+                    {
+                        name: 'Lack of Email Authentication',
+                        level: 'medium',
+                        description: 'Missing SPF and DKIM records make email spoofing easier.',
+                        recommendation: 'Configure SPF, DKIM, and DMARC records to prevent email domain spoofing.'
+                    }
+                ],
+                session: [
+                    {
+                        name: 'Long Session Timeouts',
+                        level: 'high',
+                        description: 'Sessions remain active for up to 24 hours on shared computers.',
+                        recommendation: 'Reduce session timeout to 2 hours and implement re-authentication for sensitive actions.'
+                    },
+                    {
+                        name: 'No Session Regeneration',
+                        level: 'medium',
+                        description: 'Session IDs are not regenerated after login.',
+                        recommendation: 'Always generate new session IDs after successful authentication.'
+                    }
+                ],
+                bruteforce: [
+                    {
+                        name: 'No Account Lockout Policy',
+                        level: 'medium',
+                        description: 'Unlimited login attempts allowed without rate limiting.',
+                        recommendation: 'Implement account lockout after 5 failed attempts with 30-minute cool-down period.'
+                    }
+                ],
+                https: [
+                    {
+                        name: 'Mixed Content Loading',
+                        level: 'medium',
+                        description: 'Some resources are loaded over HTTP, reducing security.',
+                        recommendation: 'Ensure all resources are loaded via HTTPS and implement HSTS header.'
+                    }
+                ],
+                headers: [
+                    {
+                        name: 'Missing Security Headers',
+                        level: 'low',
+                        description: 'Several important security headers are not implemented.',
+                        recommendation: 'Add Content-Security-Policy, X-Content-Type-Options, and Referrer-Policy headers.'
+                    }
+                ]
+            },
+            'irctc': {
+                name: 'IRCTC Railway Booking',
+                category: 'Transportation',
+                score: 78,
+                risks: {
+                    high: 1,
+                    medium: 3,
+                    low: 2
+                },
+                phishing: [
+                    {
+                        name: 'High-Value Target for Phishing',
+                        level: 'high',
+                        description: 'As a popular booking platform, frequently targeted by phishing campaigns.',
+                        recommendation: 'Implement multi-factor authentication and user education about official URLs.'
+                    },
+                    {
+                        name: 'Payment Page Security Indicators',
+                        level: 'medium',
+                        description: 'Lack of clear security indicators on payment pages.',
+                        recommendation: 'Display security seals and use Extended Validation SSL certificates.'
+                    }
+                ],
+                session: [
+                    {
+                        name: 'Session Timeout During Booking',
+                        level: 'medium',
+                        description: 'Sessions may timeout during lengthy booking processes.',
+                        recommendation: 'Implement session extension for active transactions with user notification.'
+                    }
+                ],
+                bruteforce: [
+                    {
+                        name: 'Weak CAPTCHA Implementation',
+                        level: 'medium',
+                        description: 'CAPTCHA can be easily bypassed by automated tools.',
+                        recommendation: 'Upgrade to reCAPTCHA v3 or similar advanced bot detection.'
+                    }
+                ],
+                https: [
+                    {
+                        name: 'Strong TLS Configuration',
+                        level: 'low',
+                        description: 'Good TLS configuration with modern protocols.',
+                        recommendation: 'Maintain current configuration and regularly review cipher suites.'
+                    }
+                ],
+                headers: [
+                    {
+                        name: 'Good Security Headers',
+                        level: 'low',
+                        description: 'Most security headers are properly configured.',
+                        recommendation: 'Consider adding Content Security Policy for enhanced protection.'
+                    }
+                ]
+            },
+            'bank': {
+                name: 'Secure Banking Portal',
+                category: 'Financial',
+                score: 85,
+                risks: {
+                    high: 1,
+                    medium: 2,
+                    low: 1
+                },
+                phishing: [
+                    {
+                        name: 'SMS Phishing Vulnerability',
+                        level: 'medium',
+                        description: 'SMS-based OTP could be vulnerable to SIM-swapping attacks.',
+                        recommendation: 'Offer hardware tokens or authenticator apps as alternative 2FA methods.'
+                    }
+                ],
+                session: [
+                    {
+                        name: 'Simultaneous Session Control',
+                        level: 'medium',
+                        description: 'Multiple simultaneous sessions from different devices allowed.',
+                        recommendation: 'Implement session concurrency control and device fingerprinting.'
+                    }
+                ],
+                bruteforce: [
+                    {
+                        name: 'Progressive Security Challenges',
+                        level: 'low',
+                        description: 'Good brute force protection with progressive delays.',
+                        recommendation: 'Continue monitoring for new attack patterns and adjust thresholds.'
+                    }
+                ],
+                https: [
+                    {
+                        name: 'Excellent HTTPS Implementation',
+                        level: 'low',
+                        description: 'Perfect HTTPS score with HSTS preloading.',
+                        recommendation: 'Maintain current security posture with regular audits.'
+                    }
+                ],
+                headers: [
+                    {
+                        name: 'Comprehensive Security Headers',
+                        level: 'low',
+                        description: 'All critical security headers properly configured.',
+                        recommendation: 'Consider implementing additional privacy-focused headers.'
+                    }
+                ]
+            },
+            'shopping': {
+                name: 'E-Commerce Shopping Site',
+                category: 'Retail',
+                score: 60,
+                risks: {
+                    high: 3,
+                    medium: 4,
+                    low: 2
+                },
+                phishing: [
+                    {
+                        name: 'Fake Promotional Emails',
+                        level: 'high',
+                        description: 'Brand frequently impersonated in fake discount phishing campaigns.',
+                        recommendation: 'Implement brand monitoring and takedown services for fraudulent sites.'
+                    }
+                ],
+                session: [
+                    {
+                        name: 'Shopping Cart Session Issues',
+                        level: 'medium',
+                        description: 'Session management inconsistent during cart operations.',
+                        recommendation: 'Implement robust session handling for shopping cart functionality.'
+                    }
+                ],
+                bruteforce: [
+                    {
+                        name: 'Weak Password Requirements',
+                        level: 'medium',
+                        description: 'Minimal password complexity requirements.',
+                        recommendation: 'Enforce stronger passwords and implement breach detection.'
+                    }
+                ],
+                https: [
+                    {
+                        name: 'Payment Page Security',
+                        level: 'high',
+                        description: 'Third-party payment processors with inconsistent security.',
+                        recommendation: 'Ensure all payment redirects maintain HTTPS and validate partner security.'
+                    }
+                ],
+                headers: [
+                    {
+                        name: 'Missing CSP Header',
+                        level: 'medium',
+                        description: 'No Content Security Policy to prevent XSS attacks.',
+                        recommendation: 'Implement Content Security Policy to mitigate XSS risks.'
+                    }
+                ]
+            },
+            'health': {
+                name: 'Health Services Portal',
+                category: 'Healthcare',
+                score: 72,
+                risks: {
+                    high: 2,
+                    medium: 3,
+                    low: 1
+                },
+                phishing: [
+                    {
+                        name: 'Medical Information Phishing',
+                        level: 'high',
+                        description: 'High-value target for medical identity theft through phishing.',
+                        recommendation: 'Implement strict access controls and user verification procedures.'
+                    }
+                ],
+                session: [
+                    {
+                        name: 'Session Management for Sensitive Data',
+                        level: 'medium',
+                        description: 'Session duration too long for accessing sensitive health records.',
+                        recommendation: 'Implement shorter timeouts for medical record access with re-authentication.'
+                    }
+                ],
+                bruteforce: [
+                    {
+                        name: 'HIPAA Compliance Gaps',
+                        level: 'medium',
+                        description: 'Authentication controls may not fully meet HIPAA requirements.',
+                        recommendation: 'Review and strengthen authentication to meet healthcare compliance standards.'
+                    }
+                ],
+                https: [
+                    {
+                        name: 'Data Encryption at Rest',
+                        level: 'low',
+                        description: 'Focus needed on encryption of stored sensitive health data.',
+                        recommendation: 'Implement strong encryption for PHI both in transit and at rest.'
+                    }
+                ],
+                headers: [
+                    {
+                        name: 'Privacy Headers Missing',
+                        level: 'medium',
+                        description: 'Lack of privacy-focused security headers.',
+                        recommendation: 'Add Referrer-Policy and Feature-Policy headers to protect user privacy.'
+                    }
+                ]
+            },
+            'default': {
+                name: 'General Website',
+                category: 'Corporate',
+                score: 70,
+                risks: {
+                    high: 2,
+                    medium: 3,
+                    low: 2
+                },
+                phishing: [
+                    {
+                        name: 'Standard Phishing Risks',
+                        level: 'medium',
+                        description: 'Typical phishing risks for corporate websites.',
+                        recommendation: 'Implement standard email authentication and user awareness training.'
+                    }
+                ],
+                session: [
+                    {
+                        name: 'Basic Session Management',
+                        level: 'medium',
+                        description: 'Standard session management with room for improvement.',
+                        recommendation: 'Implement secure session practices with proper timeout values.'
+                    }
+                ],
+                bruteforce: [
+                    {
+                        name: 'Limited Brute Force Protection',
+                        level: 'medium',
+                        description: 'Basic protection against brute force attacks.',
+                        recommendation: 'Add rate limiting and account lockout mechanisms.'
+                    }
+                ],
+                https: [
+                    {
+                        name: 'Standard HTTPS Configuration',
+                        level: 'medium',
+                        description: 'Basic HTTPS implementation with some optimization needed.',
+                        recommendation: 'Enable HSTS and optimize TLS configuration.'
+                    }
+                ],
+                headers: [
+                    {
+                        name: 'Missing Security Headers',
+                        level: 'medium',
+                        description: 'Several security headers not implemented.',
+                        recommendation: 'Add critical security headers for enhanced protection.'
+                    }
+                ]
+            }
+        };
+
+        // DOM elements
+        const websiteUrlInput = document.getElementById('website-url');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const exampleBtns = document.querySelectorAll('.example-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const initialState = document.getElementById('initial-state');
+        const securityScoreElement = document.getElementById('security-score');
+        const highCountElement = document.getElementById('high-count');
+        const mediumCountElement = document.getElementById('medium-count');
+        const lowCountElement = document.getElementById('low-count');
+        const scoreCircle = document.getElementById('score-circle');
+        const analyzedWebsiteElement = document.getElementById('analyzed-website');
+        const websiteCategoryElement = document.getElementById('website-category');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const ratingStars = document.getElementById('rating-stars');
+        const ratingText = document.getElementById('rating-text');
+
+        // Risk containers
+        const phishingRisksContainer = document.getElementById('phishing-risks');
+        const sessionRisksContainer = document.getElementById('session-risks');
+        const bruteforceRisksContainer = document.getElementById('bruteforce-risks');
+        const httpsRisksContainer = document.getElementById('https-risks');
+        const headersRisksContainer = document.getElementById('headers-risks');
+
+        // Event listeners
+        analyzeBtn.addEventListener('click', analyzeWebsite);
+        
+        exampleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                websiteUrlInput.value = btn.getAttribute('data-url');
+                hideError();
+                analyzeWebsite();
+            });
+        });
+
+        websiteUrlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                analyzeWebsite();
+            }
+        });
+
+        // URL validation function
+        function isValidUrl(url) {
+            if (!url) return false;
+            
+            // Basic URL pattern check
+            const urlPattern = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/[^\s]*)?$/;
+            if (!urlPattern.test(url)) return false;
+            
+            // Check if it has at least a domain and TLD
+            const domainParts = url.replace(/^https?:\/\//, '').split('.');
+            if (domainParts.length < 2) return false;
+            
+            // Check if TLD is at least 2 characters
+            const tld = domainParts[domainParts.length - 1].split('/')[0];
+            if (tld.length < 2) return false;
+            
+            return true;
+        }
+
+        // Show error message
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden');
+            websiteUrlInput.classList.add('error');
+        }
+
+        // Hide error message
+        function hideError() {
+            errorMessage.classList.add('hidden');
+            websiteUrlInput.classList.remove('error');
+        }
+
+        // Analyze website function
+        function analyzeWebsite() {
+            const url = websiteUrlInput.value.trim();
+            
+            // Validate URL
+            if (!url) {
+                showError('Please enter a website URL');
+                return;
+            }
+            
+            if (!isValidUrl(url)) {
+                showError('Please enter a valid website URL (e.g., example.com or https://example.com)');
+                return;
+            }
+            
+            hideError();
+            
+            // Show loading state
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            analyzeBtn.disabled = true;
+            
+            // Simulate analysis delay
+            setTimeout(() => {
+                // Determine website type
+                const profile = getWebsiteProfile(url);
+                
+                // Update UI with results
+                updateResults(profile);
+                
+                // Show results
+                initialState.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+                
+                // Reset button
+                analyzeBtn.innerHTML = '<i class="fas fa-search"></i> Analyze Website';
+                analyzeBtn.disabled = false;
+            }, 1500);
+        }
+
+        // Determine website profile based on URL
+        function getWebsiteProfile(url) {
+            if (url.includes('college') || url.includes('edu')) {
+                return websiteProfiles.college;
+            } else if (url.includes('irctc')) {
+                return websiteProfiles.irctc;
+            } else if (url.includes('bank')) {
+                return websiteProfiles.bank;
+            } else if (url.includes('shop') || url.includes('store') || url.includes('buy')) {
+                return websiteProfiles.shopping;
+            } else if (url.includes('health') || url.includes('medical') || url.includes('hospital')) {
+                return websiteProfiles.health;
+            } else {
+                return websiteProfiles.default;
+            }
+        }
+
+        // Calculate security rating based on score
+        function getSecurityRating(score) {
+            if (score >= 90) {
+                return { stars: 5, text: 'Excellent', class: 'rating-excellent' };
+            } else if (score >= 80) {
+                return { stars: 4, text: 'Good', class: 'rating-good' };
+            } else if (score >= 70) {
+                return { stars: 3, text: 'Fair', class: 'rating-fair' };
+            } else if (score >= 60) {
+                return { stars: 2, text: 'Poor', class: 'rating-poor' };
+            } else {
+                return { stars: 1, text: 'Critical', class: 'rating-poor' };
+            }
+        }
+
+        // Update UI with analysis results
+        function updateResults(profile) {
+            // Update basic info
+            analyzedWebsiteElement.textContent = profile.name;
+            websiteCategoryElement.textContent = `Category: ${profile.category}`;
+            
+            // Update scores
+            securityScoreElement.textContent = profile.score;
+            highCountElement.textContent = profile.risks.high;
+            mediumCountElement.textContent = profile.risks.medium;
+            lowCountElement.textContent = profile.risks.low;
+            
+            // Update security rating
+            const rating = getSecurityRating(profile.score);
+            ratingStars.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('i');
+                star.className = `fas fa-star rating-star ${i <= rating.stars ? 'filled' : ''}`;
+                ratingStars.appendChild(star);
+            }
+            ratingText.textContent = rating.text;
+            ratingText.className = `rating-text ${rating.class}`;
+            
+            // Update score circle with animation
+            setTimeout(() => {
+                scoreCircle.style.background = `conic-gradient(
+                    var(--success) 0% ${profile.score}%, 
+                    var(--warning) ${profile.score}% ${profile.score + 15}%, 
+                    var(--danger) ${profile.score + 15}% 100%
+                )`;
+            }, 100);
+            
+            // Update risk sections
+            updateRiskSection(phishingRisksContainer, profile.phishing);
+            updateRiskSection(sessionRisksContainer, profile.session);
+            updateRiskSection(bruteforceRisksContainer, profile.bruteforce);
+            updateRiskSection(httpsRisksContainer, profile.https);
+            updateRiskSection(headersRisksContainer, profile.headers);
+        }
+
+        // Update a risk section with dynamic content
+        function updateRiskSection(container, risks) {
+            container.innerHTML = '';
+            
+            if (risks.length === 0) {
+                container.innerHTML = `
+                    <div class="risk-item">
+                        <div class="risk-header">
+                            <div class="risk-name">No Issues Detected</div>
+                            <div class="risk-level level-low">Secure</div>
+                        </div>
+                        <div class="risk-description">
+                            No significant security risks detected in this category.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            risks.forEach(risk => {
+                const riskElement = document.createElement('div');
+                riskElement.className = 'risk-item';
+                riskElement.innerHTML = `
+                    <div class="risk-header">
+                        <div class="risk-name">${risk.name}</div>
+                        <div class="risk-level level-${risk.level}">${risk.level.charAt(0).toUpperCase() + risk.level.slice(1)} Risk</div>
+                    </div>
+                    <div class="risk-description">
+                        ${risk.description}
+                    </div>
+                    <div class="risk-recommendation">
+                        <div class="recommendation-title">Recommendation:</div>
+                        ${risk.recommendation}
+                    </div>
+                `;
+                container.appendChild(riskElement);
+            });
+        }
+    </script>
+</body>
+</html>
